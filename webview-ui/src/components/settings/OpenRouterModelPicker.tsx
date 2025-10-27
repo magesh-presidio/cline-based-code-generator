@@ -51,6 +51,11 @@ const featuredModels = [
 		label: "Best",
 	},
 	{
+		id: "anthropic/claude-haiku-4.5",
+		description: "Fast frontier intelligence at low cost",
+		label: "New",
+	},
+	{
 		id: "openai/gpt-5",
 		description: "State of the art model for complex, long-horizon tasks",
 		label: "New",
@@ -219,6 +224,8 @@ const OpenRouterModelPicker: React.FC<OpenRouterModelPickerProps> = ({ isPopup, 
 	const showBudgetSlider = useMemo(() => {
 		return (
 			Object.entries(openRouterModels)?.some(([id, m]) => id === selectedModelId && m.thinkingConfig) ||
+			selectedModelId?.toLowerCase().includes("claude-haiku-4.5") ||
+			selectedModelId?.toLowerCase().includes("claude-4.5-haiku") ||
 			selectedModelId?.toLowerCase().includes("claude-sonnet-4.5") ||
 			selectedModelId?.toLowerCase().includes("claude-sonnet-4") ||
 			selectedModelId?.toLowerCase().includes("claude-opus-4.1") ||
@@ -251,11 +258,11 @@ const OpenRouterModelPicker: React.FC<OpenRouterModelPickerProps> = ({ isPopup, 
 		<div style={{ width: "100%" }}>
 			<style>
 				{`
-				.model-item-highlight {
-					background-color: var(--vscode-editor-findMatchHighlightBackground);
-					color: inherit;
-				}
-				`}
+                                .model-item-highlight {
+                                        background-color: var(--vscode-editor-findMatchHighlightBackground);
+                                        color: inherit;
+                                }
+                                `}
 			</style>
 			<div style={{ display: "flex", flexDirection: "column" }}>
 				<label htmlFor="model-search">
@@ -397,84 +404,84 @@ export default OpenRouterModelPicker
 // Dropdown
 
 const DropdownWrapper = styled.div`
-	position: relative;
-	width: 100%;
+        position: relative;
+        width: 100%;
 `
 
 export const OPENROUTER_MODEL_PICKER_Z_INDEX = 1_000
 
 const DropdownList = styled.div`
-	position: absolute;
-	top: calc(100% - 3px);
-	left: 0;
-	width: calc(100% - 2px);
-	max-height: 200px;
-	overflow-y: auto;
-	background-color: var(--vscode-dropdown-background);
-	border: 1px solid var(--vscode-list-activeSelectionBackground);
-	z-index: ${OPENROUTER_MODEL_PICKER_Z_INDEX - 1};
-	border-bottom-left-radius: 3px;
-	border-bottom-right-radius: 3px;
+        position: absolute;
+        top: calc(100% - 3px);
+        left: 0;
+        width: calc(100% - 2px);
+        max-height: 200px;
+        overflow-y: auto;
+        background-color: var(--vscode-dropdown-background);
+        border: 1px solid var(--vscode-list-activeSelectionBackground);
+        z-index: ${OPENROUTER_MODEL_PICKER_Z_INDEX - 1};
+        border-bottom-left-radius: 3px;
+        border-bottom-right-radius: 3px;
 `
 
 const DropdownItem = styled.div<{ isSelected: boolean }>`
-	padding: 5px 10px;
-	cursor: pointer;
-	word-break: break-all;
-	white-space: normal;
+        padding: 5px 10px;
+        cursor: pointer;
+        word-break: break-all;
+        white-space: normal;
 
-	background-color: ${({ isSelected }) => (isSelected ? "var(--vscode-list-activeSelectionBackground)" : "inherit")};
+        background-color: ${({ isSelected }) => (isSelected ? "var(--vscode-list-activeSelectionBackground)" : "inherit")};
 
-	&:hover {
-		background-color: var(--vscode-list-activeSelectionBackground);
-	}
+        &:hover {
+                background-color: var(--vscode-list-activeSelectionBackground);
+        }
 `
 
 // Markdown
 
 const StyledMarkdown = styled.div`
-	font-family:
-		var(--vscode-font-family),
-		system-ui,
-		-apple-system,
-		BlinkMacSystemFont,
-		"Segoe UI",
-		Roboto,
-		Oxygen,
-		Ubuntu,
-		Cantarell,
-		"Open Sans",
-		"Helvetica Neue",
-		sans-serif;
-	font-size: 12px;
-	color: var(--vscode-descriptionForeground);
+        font-family:
+                var(--vscode-font-family),
+                system-ui,
+                -apple-system,
+                BlinkMacSystemFont,
+                "Segoe UI",
+                Roboto,
+                Oxygen,
+                Ubuntu,
+                Cantarell,
+                "Open Sans",
+                "Helvetica Neue",
+                sans-serif;
+        font-size: 12px;
+        color: var(--vscode-descriptionForeground);
 
-	p,
-	li,
-	ol,
-	ul {
-		line-height: 1.25;
-		margin: 0;
-	}
+        p,
+        li,
+        ol,
+        ul {
+                line-height: 1.25;
+                margin: 0;
+        }
 
-	ol,
-	ul {
-		padding-left: 1.5em;
-		margin-left: 0;
-	}
+        ol,
+        ul {
+                padding-left: 1.5em;
+                margin-left: 0;
+        }
 
-	p {
-		white-space: pre-wrap;
-	}
+        p {
+                white-space: pre-wrap;
+        }
 
-	a {
-		text-decoration: none;
-	}
-	a {
-		&:hover {
-			text-decoration: underline;
-		}
-	}
+        a {
+                text-decoration: none;
+        }
+        a {
+                &:hover {
+                        text-decoration: underline;
+                }
+        }
 `
 
 export const ModelDescriptionMarkdown = memo(
@@ -508,7 +515,7 @@ export const ModelDescriptionMarkdown = memo(
 				const isOverflowing = scrollHeight > clientHeight
 				setShowSeeMore(isOverflowing)
 				// if (!isOverflowing) {
-				// 	setIsExpanded(false)
+				//      setIsExpanded(false)
 				// }
 			}
 		}, [reactContent, setIsExpanded])
@@ -568,18 +575,18 @@ export const ModelDescriptionMarkdown = memo(
 					)}
 				</div>
 				{/* {isExpanded && showSeeMore && (
-				<div
-					style={{
-						cursor: "pointer",
-						color: "var(--vscode-textLink-foreground)",
-						marginLeft: "auto",
-						textAlign: "right",
-						paddingRight: 2,
-					}}
-					onClick={() => setIsExpanded(false)}>
-					See less
-				</div>
-			)} */}
+                                <div
+                                        style={{
+                                                cursor: "pointer",
+                                                color: "var(--vscode-textLink-foreground)",
+                                                marginLeft: "auto",
+                                                textAlign: "right",
+                                                paddingRight: 2,
+                                        }}
+                                        onClick={() => setIsExpanded(false)}>
+                                        See less
+                                </div>
+                        )} */}
 			</StyledMarkdown>
 		)
 	},

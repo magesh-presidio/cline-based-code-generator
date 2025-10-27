@@ -1,0 +1,108 @@
+schemaVersion: 2.2.0
+metadata:
+  name: cline-code-generator
+  version: 1.0.0
+  description: HAI Build Code Generator - TypeScript VS Code extension
+components:
+  - name: nodejs-vscode-extension
+    container:
+      image: node:22
+      memoryLimit: 2Gi
+      sourceMapping: /ramdisk/app/cline-based-code-generator
+commands:
+  - id: install-system-deps
+    exec:
+      component: nodejs-vscode-extension
+      commandLine: apt-get update && apt-get install -y git findutils grep curl wget
+      workingDir: /ramdisk/app/cline-based-code-generator
+      group:
+        kind: build
+  - id: install
+    exec:
+      component: nodejs-vscode-extension
+      commandLine: npm ci
+      workingDir: /ramdisk/app/cline-based-code-generator
+      group:
+        kind: build
+        isDefault: true
+  - id: install-webview
+    exec:
+      component: nodejs-vscode-extension
+      commandLine: cd webview-ui && npm ci
+      workingDir: /ramdisk/app/cline-based-code-generator
+      group:
+        kind: build
+  - id: protos
+    exec:
+      component: nodejs-vscode-extension
+      commandLine: npm run protos
+      workingDir: /ramdisk/app/cline-based-code-generator
+      group:
+        kind: build
+    attributes:
+      timeout: 90
+  - id: check-types
+    exec:
+      component: nodejs-vscode-extension
+      commandLine: npm run check-types
+      workingDir: /ramdisk/app/cline-based-code-generator
+      group:
+        kind: build
+    attributes:
+      timeout: 90
+  - id: lint
+    exec:
+      component: nodejs-vscode-extension
+      commandLine: npm run lint
+      workingDir: /ramdisk/app/cline-based-code-generator
+      group:
+        kind: test
+  - id: format
+    exec:
+      component: nodejs-vscode-extension
+      commandLine: npm run format
+      workingDir: /ramdisk/app/cline-based-code-generator
+      group:
+        kind: test
+  - id: compile
+    exec:
+      component: nodejs-vscode-extension
+      commandLine: npm run compile
+      workingDir: /ramdisk/app/cline-based-code-generator
+      group:
+        kind: build
+    attributes:
+      timeout: 120
+  - id: build-webview
+    exec:
+      component: nodejs-vscode-extension
+      commandLine: npm run build:webview
+      workingDir: /ramdisk/app/cline-based-code-generator
+      group:
+        kind: build
+    attributes:
+      timeout: 90
+  - id: test-unit
+    exec:
+      component: nodejs-vscode-extension
+      commandLine: npm run test:unit
+      workingDir: /ramdisk/app/cline-based-code-generator
+      group:
+        kind: test
+        isDefault: true
+    attributes:
+      timeout: 90
+  - id: test-webview
+    exec:
+      component: nodejs-vscode-extension
+      commandLine: npm run test:webview
+      workingDir: /ramdisk/app/cline-based-code-generator
+      group:
+        kind: test
+    attributes:
+      timeout: 90
+events:
+  postStart:
+    - install-system-deps
+    - install
+    - install-webview
