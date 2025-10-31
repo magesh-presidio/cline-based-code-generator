@@ -151,6 +151,8 @@ message ModelsEmbeddingConfiguration {
   optional int32 max_retries = 17;
   optional string ollama_base_url = 18;
   optional string ollama_model_id = 19;
+  optional string aws_authentication = 20;
+  optional string aws_profile = 21;
 }
 
 // API Provider enumeration

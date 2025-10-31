@@ -25,7 +25,17 @@ export function validateEmbeddingConfiguration(config?: EmbeddingConfiguration):
 			if (!config.awsRegion) {
 				return "You must provide a valid AWS Region to use AWS Bedrock."
 			}
-			// Access key and secret key are optional if using AWS credential providers
+			// Validate authentication based on the selected method
+			const embeddingAuthMethod = config.awsAuthentication || "credentials"
+			if (embeddingAuthMethod === "profile") {
+				if (!config.awsProfile || config.awsProfile.trim() === "") {
+					return "You must provide a valid AWS Profile name."
+				}
+			} else if (embeddingAuthMethod === "credentials") {
+				if (!config.awsAccessKey || !config.awsSecretKey) {
+					return "You must provide both AWS Access Key and Secret Key."
+				}
+			}
 			break
 		case "openai":
 			if (!config.openAiApiKey || !config.openAiBaseUrl || !config.openAiModelId) {
@@ -79,12 +89,15 @@ export function validateApiConfiguration(currentMode: Mode, apiConfiguration?: A
 					if (!apiConfiguration.awsBedrockApiKey) {
 						return "You must provide a valid AWS Bedrock API key."
 					}
+				} else if (authMethod === "profile") {
+					if (!apiConfiguration.awsProfile || apiConfiguration.awsProfile.trim() === "") {
+						return "You must provide a valid AWS Profile name."
+					}
 				} else if (authMethod === "credentials") {
 					if (!apiConfiguration.awsAccessKey || !apiConfiguration.awsSecretKey) {
 						return "You must provide both AWS Access Key and Secret Key."
 					}
 				}
-				// Profile authentication is valid even with empty profile name (uses default)
 				break
 			case "openrouter":
 				if (!apiConfiguration.openRouterApiKey) {

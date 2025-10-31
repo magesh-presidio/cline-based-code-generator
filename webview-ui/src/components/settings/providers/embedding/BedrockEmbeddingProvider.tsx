@@ -1,10 +1,9 @@
 import { bedrockEmbeddingModels } from "@shared/embeddings"
-import { VSCodeDropdown, VSCodeOption } from "@vscode/webview-ui-toolkit/react"
-import { DebouncedTextField } from "../../common/DebouncedTextField"
-import { ModelSelector } from "../../common/ModelSelector"
-import { ModelInfoView } from "../../common/ModelInfoView"
-import { DropdownContainer } from "../../common/ModelSelector"
+import { VSCodeDropdown, VSCodeOption, VSCodeRadio, VSCodeRadioGroup } from "@vscode/webview-ui-toolkit/react"
 import { useExtensionState } from "@/context/ExtensionStateContext"
+import { DebouncedTextField } from "../../common/DebouncedTextField"
+import { ModelInfoView } from "../../common/ModelInfoView"
+import { DropdownContainer, ModelSelector } from "../../common/ModelSelector"
 import { useEmbeddingConfigurationHandlers } from "../../utils/useEmbeddingConfigurationHandlers"
 
 interface BedrockEmbeddingProviderProps {
@@ -16,30 +15,61 @@ export const BedrockEmbeddingProvider = ({ showModelOptions, isPopup }: BedrockE
 	const { embeddingConfiguration } = useExtensionState()
 	const { handleFieldChange } = useEmbeddingConfigurationHandlers()
 
+	// Determine which authentication method is selected
+	// Default to "credentials" if no authentication method is set
+	const selectedAuth = embeddingConfiguration?.awsAuthentication || "credentials"
+
 	return (
 		<div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
-			<DebouncedTextField
-				initialValue={embeddingConfiguration?.awsAccessKey || ""}
-				onChange={(value) => handleFieldChange("awsAccessKey", value)}
-				placeholder="Enter Access Key..."
-				type="password">
-				<span style={{ fontWeight: 500 }}>AWS Access Key</span>
-			</DebouncedTextField>
-			<DebouncedTextField
-				initialValue={embeddingConfiguration?.awsSecretKey || ""}
-				onChange={(value) => handleFieldChange("awsSecretKey", value)}
-				placeholder="Enter Secret Key..."
-				type="password">
-				<span style={{ fontWeight: 500 }}>AWS Secret Key</span>
-			</DebouncedTextField>
+			<label>
+				<span style={{ fontWeight: 500 }}>Authentication Method</span>
+			</label>
+			<VSCodeRadioGroup
+				onChange={(e) => {
+					const value = (e.target as HTMLInputElement)?.value
+					handleFieldChange("awsAuthentication", value)
+				}}
+				value={selectedAuth}>
+				<VSCodeRadio value="credentials">AWS Credentials (Access Key & Secret)</VSCodeRadio>
+				<VSCodeRadio value="profile">AWS Profile Authentication</VSCodeRadio>
+			</VSCodeRadioGroup>
 
-			<DebouncedTextField
-				initialValue={embeddingConfiguration?.awsSessionToken || ""}
-				onChange={(value) => handleFieldChange("awsSessionToken", value)}
-				placeholder="Enter Session Token (optional)..."
-				type="password">
-				<span style={{ fontWeight: 500 }}>AWS Session Token (optional)</span>
-			</DebouncedTextField>
+			{selectedAuth === "profile" ? (
+				<DebouncedTextField
+					initialValue={embeddingConfiguration?.awsProfile ?? ""}
+					key="profile"
+					onChange={(value) => handleFieldChange("awsProfile", value)}
+					placeholder="Enter profile name (required)">
+					<span style={{ fontWeight: 500 }}>
+						AWS Profile Name <span style={{ color: "var(--vscode-errorForeground)" }}>*</span>
+					</span>
+				</DebouncedTextField>
+			) : (
+				<>
+					<DebouncedTextField
+						initialValue={embeddingConfiguration?.awsAccessKey || ""}
+						onChange={(value) => handleFieldChange("awsAccessKey", value)}
+						placeholder="Enter Access Key..."
+						type="password">
+						<span style={{ fontWeight: 500 }}>AWS Access Key</span>
+					</DebouncedTextField>
+					<DebouncedTextField
+						initialValue={embeddingConfiguration?.awsSecretKey || ""}
+						onChange={(value) => handleFieldChange("awsSecretKey", value)}
+						placeholder="Enter Secret Key..."
+						type="password">
+						<span style={{ fontWeight: 500 }}>AWS Secret Key</span>
+					</DebouncedTextField>
+
+					<DebouncedTextField
+						initialValue={embeddingConfiguration?.awsSessionToken || ""}
+						onChange={(value) => handleFieldChange("awsSessionToken", value)}
+						placeholder="Enter Session Token (optional)..."
+						type="password">
+						<span style={{ fontWeight: 500 }}>AWS Session Token (optional)</span>
+					</DebouncedTextField>
+				</>
+			)}
 
 			<DropdownContainer zIndex={1001}>
 				<label htmlFor="embedding-aws-region">
@@ -49,9 +79,9 @@ export const BedrockEmbeddingProvider = ({ showModelOptions, isPopup }: BedrockE
 				</label>
 				<VSCodeDropdown
 					id="embedding-aws-region"
-					value={embeddingConfiguration?.awsRegion || ""}
+					onChange={(e: any) => handleFieldChange("awsRegion", e.target.value)}
 					style={{ width: "100%" }}
-					onChange={(e: any) => handleFieldChange("awsRegion", e.target.value)}>
+					value={embeddingConfiguration?.awsRegion || ""}>
 					<VSCodeOption value="">Select a region...</VSCodeOption>
 					<VSCodeOption value="us-east-1">us-east-1</VSCodeOption>
 					<VSCodeOption value="us-east-2">us-east-2</VSCodeOption>
@@ -74,27 +104,27 @@ export const BedrockEmbeddingProvider = ({ showModelOptions, isPopup }: BedrockE
 			{showModelOptions && (
 				<>
 					<ModelSelector
-						models={bedrockEmbeddingModels}
-						selectedModelId={embeddingConfiguration?.modelId || ""}
-						onChange={(e: any) => handleFieldChange("modelId", e.target.value)}
 						label="Embedding Model"
+						models={bedrockEmbeddingModels}
+						onChange={(e: any) => handleFieldChange("modelId", e.target.value)}
+						selectedModelId={embeddingConfiguration?.modelId || ""}
 					/>
 
 					{embeddingConfiguration?.modelId && embeddingConfiguration.modelId in bedrockEmbeddingModels && (
 						<ModelInfoView
-							selectedModelId={embeddingConfiguration.modelId}
 							modelInfo={
 								bedrockEmbeddingModels[embeddingConfiguration.modelId as keyof typeof bedrockEmbeddingModels]
 							}
+							selectedModelId={embeddingConfiguration.modelId}
 						/>
 					)}
 				</>
 			)}
 
 			<p style={{ fontSize: "12px", marginTop: "5px", color: "var(--vscode-descriptionForeground)" }}>
-				Authenticate by either providing the keys above or use the default AWS credential providers, i.e.
-				~/.aws/credentials or environment variables. These credentials are only used locally to make API requests from
-				this extension.
+				{selectedAuth === "profile"
+					? "Using AWS Profile authentication from ~/.aws/credentials. Profile name is required. These credentials are only used locally to make API requests from this extension."
+					: "Authenticate by providing the access key and secret key above, or switch to AWS Profile authentication. These credentials are only used locally to make API requests from this extension."}
 			</p>
 		</div>
 	)

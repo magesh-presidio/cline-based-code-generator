@@ -51,9 +51,11 @@ export const BedrockProvider = ({ showModelOptions, isPopup, currentMode }: Bedr
 					initialValue={apiConfiguration?.awsProfile ?? ""}
 					key="profile"
 					onChange={(value) => handleFieldChange("awsProfile", value)}
-					placeholder="Enter profile name (default if empty)"
+					placeholder="Enter profile name (required)"
 					style={{ width: "100%" }}>
-					<span style={{ fontWeight: 500 }}>AWS Profile Name</span>
+					<span style={{ fontWeight: 500 }}>
+						AWS Profile Name <span style={{ color: "var(--vscode-errorForeground)" }}>*</span>
+					</span>
 				</DebouncedTextField>
 			) : apiConfiguration?.awsAuthentication === "apikey" ? (
 				<DebouncedTextField
@@ -186,8 +188,9 @@ export const BedrockProvider = ({ showModelOptions, isPopup, currentMode }: Bedr
 					marginTop: "5px",
 					color: "var(--vscode-descriptionForeground)",
 				}}>
-				{apiConfiguration?.awsUseProfile
-					? "Using AWS Profile credentials from ~/.aws/credentials. Leave profile name empty to use the default profile. These credentials are only used locally to make API requests from this extension."
+				{(apiConfiguration?.awsAuthentication === undefined && apiConfiguration?.awsUseProfile) ||
+				apiConfiguration?.awsAuthentication === "profile"
+					? "Using AWS Profile credentials from ~/.aws/credentials. Profile name is required. These credentials are only used locally to make API requests from this extension."
 					: "Authenticate by either providing the keys above or use the default AWS credential providers, i.e. ~/.aws/credentials or environment variables. These credentials are only used locally to make API requests from this extension."}
 			</p>
 
