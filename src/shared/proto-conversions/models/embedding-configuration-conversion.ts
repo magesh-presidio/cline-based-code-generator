@@ -1,6 +1,6 @@
-import { EmbeddingConfiguration, EmbeddingProvider } from "../../embeddings"
 import { ModelsEmbeddingConfiguration as ProtoEmbeddingConfiguration } from "@shared/proto/cline/models"
 import { EmbeddingProvider as ProtoEmbeddingProvider } from "@shared/proto/cline/state"
+import { EmbeddingConfiguration, EmbeddingProvider } from "../../embeddings"
 
 // Convert application EmbeddingProvider to proto EmbeddingProvider
 function convertEmbeddingProviderToProto(provider: EmbeddingProvider | undefined): string | undefined {
@@ -38,6 +38,8 @@ export function convertEmbeddingConfigurationToProto(config: EmbeddingConfigurat
 		awsSecretKey: config.awsSecretKey,
 		awsSessionToken: config.awsSessionToken,
 		awsRegion: config.awsRegion,
+		awsAuthentication: config.awsAuthentication,
+		awsProfile: config.awsProfile,
 		openaiBaseUrl: config.openAiBaseUrl,
 		openaiApiKey: config.openAiApiKey,
 		openaiModelId: config.openAiModelId,
@@ -66,6 +68,8 @@ export function convertProtoToEmbeddingConfiguration(protoConfig: ProtoEmbedding
 		awsSecretKey: protoConfig.awsSecretKey,
 		awsSessionToken: protoConfig.awsSessionToken,
 		awsRegion: protoConfig.awsRegion,
+		awsAuthentication: protoConfig.awsAuthentication,
+		awsProfile: protoConfig.awsProfile,
 		openAiBaseUrl: protoConfig.openaiBaseUrl,
 		openAiApiKey: protoConfig.openaiApiKey,
 		openAiModelId: protoConfig.openaiModelId,

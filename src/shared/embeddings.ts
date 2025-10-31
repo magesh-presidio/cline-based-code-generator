@@ -8,6 +8,8 @@ export interface EmbeddingHandlerOptions {
 	awsSecretKey?: string
 	awsSessionToken?: string
 	awsRegion?: string
+	awsAuthentication?: string
+	awsProfile?: string
 	openAiBaseUrl?: string
 	openAiApiKey?: string
 	openAiModelId?: string

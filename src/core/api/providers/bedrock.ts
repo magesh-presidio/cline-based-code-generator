@@ -8,7 +8,7 @@ import {
 	ConverseStreamCommand,
 	InvokeModelWithResponseStreamCommand,
 } from "@aws-sdk/client-bedrock-runtime"
-import { fromNodeProviderChain } from "@aws-sdk/credential-providers"
+import { fromIni, fromNodeProviderChain } from "@aws-sdk/credential-providers"
 import { BedrockModelId, bedrockDefaultModelId, bedrockModels, CLAUDE_SONNET_1M_SUFFIX, ModelInfo } from "@shared/api"
 import { calculateApiCostOpenAI } from "@utils/cost"
 import { ApiHandler, CommonApiHandlerOptions } from "../"
@@ -212,8 +212,9 @@ export class AwsBedrockHandler implements ApiHandler {
 			}
 		}
 
-		// Create AWS credentials by executing an AWS provider chain
-		const providerChain = fromNodeProviderChain(providerOptions)
+		// Create AWS credentials using the appropriate provider
+		// Use fromIni() when profile authentication is selected, otherwise use fromNodeProviderChain()
+		const providerChain = useProfile ? fromIni(providerOptions) : fromNodeProviderChain(providerOptions)
 		return await AwsBedrockHandler.withTempEnv(
 			() => {
 				AwsBedrockHandler.setEnv("AWS_REGION", this.options.awsRegion)
