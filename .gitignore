@@ -40,4 +40,9 @@ test-results
 .hai/
 .hai.config
 .haiignore
+
+# JIRA Integration
+.env.jira
+jira-data/
+*.jira.log
  
